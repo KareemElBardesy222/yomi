@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>يومي — منظم كريم</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--ink:#1b2140;--mute:#626a8a;--line:#e1e5f2;--brand:#4f46e5;--on:#fff;--sun:#f59e0b;color-scheme:light}
+:root[data-theme=dark]{--bg:#0f1224;--card:#1a1f38;--ink:#eceefb;--mute:#a3a9c9;--line:#2d3356;--brand:#8b85ff;--on:#10132a;--sun:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.7 'Readex Pro',Tahoma,sans-serif;padding-bottom:84px}
+main{max-width:640px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:22px 0 8px}
+.mute{color:var(--mute);font-size:.88rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.now{background:linear-gradient(135deg,#3730a3,#6d28d9 60%,#0e7490);color:#fff;border:0;padding:20px;box-shadow:0 10px 26px #4f46e544}.now button{background:#fff;color:#2e2a72;border:0}
+#theme{float:left;margin-top:4px}.now .mute{color:inherit;opacity:.75}
+.big{font-size:2.8rem;font-weight:700;direction:ltr;text-align:center}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),#10b981)}
+button,input,select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:8px 12px;background:var(--card);color:var(--ink)}
+input,select{width:100%;margin:4px 0}
+button{cursor:pointer;font-weight:500}
+.go{background:var(--brand);border-color:var(--brand);color:var(--on)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+nav[hidden]{display:none}
+nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px}
+nav button{flex:1;max-width:130px;border:0}nav button.on{background:var(--brand);color:var(--on)}
+.done{text-decoration:line-through;opacity:.55}
+</style>
+</head>
+<body>
+<main><button id="theme" data-a="theme"></button><div id="app"></div></main>
+<nav id="nav"></nav>
+<script>
+const KEY='yomi-v1', FILE='yomi-data.json';
+const fresh=()=>({updated:0,goal:120,courses:[],tasks:[],log:{}});
+let S=fresh();
+try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
+let cfg={token:'',gist:'',synced:0};
+try{cfg={...cfg,...JSON.parse(localStorage.getItem(KEY+'-cfg'))}}catch(e){}
+let tab='today', msg='', timer=null;
+try{timer=JSON.parse(localStorage.getItem(KEY+'-timer'))}catch(e){}
+
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(KEY+'-theme',t)}catch(e){}const b=document.getElementById('theme');b.textContent=t==='dark'?'☀️ نهاري':'🌙 ليلي'}
+let saved;try{saved=localStorage.getItem(KEY+'-theme')}catch(e){}
+setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+function mail(){
+  const c=next(), due=S.tasks.filter(t=>!t.done&&t.date<=day()).sort(byTime);
+  const body=(c?'المذاكرة: '+c.name+' - الدرس '+(c.done+1)+'\n':'')+'المهام:\n'+(due.map(t=>'- '+t.title+' '+t.time).join('\n')||'مفيش');
+  location.href='mailto:?subject='+encodeURIComponent('المطلوب مني '+day())+'&body='+encodeURIComponent(body);
+}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-cfg',JSON.stringify(cfg))}catch(e){msg='تعذر الحفظ على الجهاز'}}
+let pushT;
+function save(){S.updated=Date.now();store();render();clearTimeout(pushT);pushT=setTimeout(sync,2000)}
+
+/* المزامنة عن طريق GitHub Gist */
+async function gh(path,method='GET',body){
+  const r=await fetch('https://api.github.com/'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}
+let busy=false;
+async function sync(){
+  if(locked||!cfg.token||busy)return; busy=true;
+  try{
+    const files={files:{[FILE]:{content:''}}};
+    if(!cfg.gist){
+      const found=(await gh('gists?per_page=100')).find(g=>g.files[FILE]);
+      if(found){cfg.gist=found.id;cfg.synced=0}
+    }
+    let remote=null;
+    if(cfg.gist)remote=JSON.parse((await gh('gists/'+cfg.gist)).files[FILE].content);
+    let take=remote&&remote.updated>cfg.synced;
+    if(take&&S.updated>cfg.synced)take=confirm('فيه تعديلات هنا وعلى جهاز تاني.\nموافق = خد نسخة الجهاز التاني\nإلغاء = احتفظ بنسخة الجهاز ده');
+    if(take)S=remote;
+    else if(!remote||S.updated!==remote.updated){
+      files.files[FILE].content=JSON.stringify(S);
+      if(cfg.gist)await gh('gists/'+cfg.gist,'PATCH',files);
+      else cfg.gist=(await gh('gists','POST',{...files,public:false})).id;
+    }
+    cfg.synced=S.updated;store();msg='اتزامن ✓';
+  }catch(e){msg='المزامنة فشلت ('+e.message+') راجع النت أو الرمز'}
+  busy=false;
+  if(!document.activeElement.matches('input,select'))render();
+}
+
+const active=()=>S.courses.filter(c=>c.active&&c.done<c.total);
+function next(){ // الكورس الأقل مذاكرة مؤخرا
+  return active().sort((a,b)=>(a.last||0)-(b.last||0))[0];
+}
+function streak(){let n=0,d=new Date();if(!S.log[day(d)])d.setDate(d.getDate()-1);while(S.log[day(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function addMin(m,cid){S.log[day()]=(S.log[day()]||0)+m;const c=S.courses.find(c=>c.id===cid);if(c)c.last=Date.now()}
+function eta(c){
+  const perDay=S.goal/Math.max(1,active().length);
+  const d=new Date();d.setDate(d.getDate()+Math.ceil((c.total-c.done)*c.mins/perDay));
+  return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});
+}
+function calendar(t){
+  const s=(t.date+'T'+(t.time||'20:00')).replace(/[-:]/g,'')+'00';
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//yomi//AR','BEGIN:VEVENT','UID:'+t.id+'@yomi','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+s,'DURATION:PT30M','SUMMARY:'+t.title.replace(/[,;\\]/g,' '),'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:تذكير','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  download('reminder.ics',ics,'text/calendar');
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+const bar=(v,t)=>`<div class="bar"><i style="width:${Math.min(100,v/t*100)}%"></i></div>`;
+const taskRow=t=>`<div class="box"><div class="${t.done?'done':''}">${esc(t.title)}</div><div class="mute">${t.type} ${t.date} ${t.time}</div><div class="row"><button data-a="tdone" data-i="${t.id}">${t.done?'رجّعها':'خلصت'}</button><button data-a="cal" data-i="${t.id}">ضيف للتقويم</button><button data-a="tdel" data-i="${t.id}">امسح</button></div></div>`;
+const byTime=(a,b)=>(a.date+a.time).localeCompare(b.date+b.time);
+
+const views={
+today(){
+  const m=S.log[day()]||0, c=next(), due=S.tasks.filter(t=>!t.done&&t.date<=day()).sort(byTime);
+  const cheer=m>=S.goal?'برافو يا كريم، حققت هدف النهارده!':m?'بداية ممتازة، كمّل.':'ربع ساعة بس وتبقى بدأت.';
+  let now;
+  if(timer){const cc=S.courses.find(x=>x.id===timer.c);now=`<div class="mute">بتذاكر ${esc(cc?cc.name:'')}</div><div class="big" id="clock"></div><div class="row"><button data-a="stop">وقّف واحسب الوقت</button></div>`}
+  else if(c)now=`<div class="mute">المطلوب دلوقتي</div><h1>${esc(c.name)}</h1><div>الدرس رقم ${c.done+1} من ${c.total}</div><div class="row">${[15,25,45].map(n=>`<button data-a="start" data-i="${c.id}" data-m="${n}">${n} دقيقة</button>`).join('')}<button data-a="lesson" data-i="${c.id}">خلصت الدرس</button></div>`;
+  else now='<h1>ضيف أول كورس</h1><div class="row"><button data-a="tab" data-i="courses">روح للكورسات</button></div>';
+  return `<h1>أهلاً يا كريم</h1><div class="mute">${new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}، أيام متتالية: ${streak()}</div>
+  <div class="box now">${now}</div>
+  <div class="box">ذاكرت ${m} من ${S.goal} دقيقة${bar(m,S.goal)}<div class="mute">${cheer}</div>
+  <select data-c="goal">${[30,60,90,120,180].map(n=>`<option value="${n}" ${n==S.goal?'selected':''}>وقتي المتاح: ${n} دقيقة</option>`).join('')}</select></div>
+  <h2>مهام النهارده والمتأخر</h2>${due.map(taskRow).join('')||'<div class="mute">مفيش مهام مستحقة.</div>'}`;
+},
+courses(){
+  const list=[...S.courses].sort((a,b)=>b.active-a.active);
+  return `<h1>الكورسات</h1><div class="mute">كورسين نشطين بس، والباقي ينتظر دوره.</div>
+  <div class="box"><input id="cn" placeholder="اسم الكورس"><input id="ct" type="number" min="1" placeholder="عدد الدروس"><input id="cd" type="number" min="0" placeholder="خلصت منهم كام"><input id="cm" type="number" min="1" placeholder="مدة الدرس بالدقايق"><button class="go" data-a="cadd">ضيف الكورس</button></div>`+
+  list.map(c=>`<div class="box"><b>${esc(c.name)}</b>${bar(c.done,c.total)}<div class="mute">${c.done} من ${c.total}. ${c.done>=c.total?'خلص، مبروك!':c.active?'المتوقع تخلصه '+eta(c):'في الانتظار'}</div><div class="row"><button data-a="lesson" data-i="${c.id}">+ درس</button><button data-a="minus" data-i="${c.id}">− درس</button><button data-a="toggle" data-i="${c.id}">${c.active?'أجّله':'فعّله'}</button><button data-a="cdel" data-i="${c.id}">امسح</button></div></div>`).join('');
+},
+tasks(){
+  return `<h1>المهام والمواعيد</h1>
+  <div class="box"><input id="tt" placeholder="المطلوب إيه؟"><select id="ty"><option>شغل</option><option>تدريب</option><option>مذاكرة</option><option>شخصي</option></select><input id="td" type="date" value="${day()}"><input id="th" type="time"><button class="go" data-a="tadd">ضيف المهمة</button></div>
+  ${[...S.tasks].sort((a,b)=>a.done-b.done||byTime(a,b)).map(taskRow).join('')}`;
+},
+more(){
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return d});
+  const total=days.reduce((s,d)=>s+(S.log[day(d)]||0),0);
+  return `<h1>مراجعة الأسبوع</h1><div class="box"><b>${total} دقيقة في آخر 7 أيام</b>${days.map(d=>`<div class="mute">${d.toLocaleDateString('ar-EG',{weekday:'long'})}: ${S.log[day(d)]||0} دقيقة${bar(S.log[day(d)]||0,S.goal)}</div>`).join('')}</div>
+  <h2>المزامنة</h2><div class="box"><div class="mute">حط رمز GitHub (صلاحية gist بس) على كل جهاز. ${esc(msg)}</div><input id="tk" type="password" dir="ltr" placeholder="ghp_..." value="${esc(cfg.token)}"><div class="row"><button class="go" data-a="connect">زامن</button><button data-a="logout">افصل الجهاز</button></div></div>
+  <h2>الإيميل</h2><div class="box"><button data-a="mail">ابعت ملخص النهارده بالإيميل</button></div>
+  <h2>الأمان</h2><div class="box"><button data-a="lock">اقفل البرنامج</button></div>
+  <h2>نسخة احتياطية</h2><div class="box"><button data-a="export">نزّل نسخة</button><input type="file" accept=".json" data-c="import"></div>`;
+}};
+let locked=true, user=null;
+try{user=JSON.parse(localStorage.getItem(KEY+'-user'));locked=!(user&&sessionStorage.getItem(KEY+'-in')===user.hash)}catch(e){}
+async function hashPass(email,pass,salt){
+  const enc=new TextEncoder();
+  const k=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt+email),iterations:200000},k,256);
+  return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function lockView(){
+  return `<h1>${user?'تسجيل الدخول':'اعمل حسابك'}</h1><div class="box"><input id="le" type="email" dir="ltr" autocomplete="username" placeholder="الإيميل"><input id="lp" type="password" dir="ltr" autocomplete="${user?'current-password':'new-password'}" placeholder="كلمة السر">${user?'':'<input id="lp2" type="password" dir="ltr" autocomplete="new-password" placeholder="أكد كلمة السر">'}<button class="go" data-a="login">${user?'دخول':'إنشاء الحساب'}</button>${user?' <button data-a="forgot">نسيت كلمة السر</button>':''}</div>`;
+}
+async function login(){
+  const email=$('#le').value.trim().toLowerCase(), pass=$('#lp').value;
+  if(!email.includes('@')||pass.length<6)return alert('اكتب إيميل صحيح وكلمة سر 6 حروف على الأقل');
+  if(!user){
+    if(pass!==$('#lp2').value)return alert('كلمتين السر مش زي بعض');
+    const salt=id()+id();user={salt,hash:await hashPass(email,pass,salt)};
+    localStorage.setItem(KEY+'-user',JSON.stringify(user));
+  }else if(await hashPass(email,pass,user.salt)!==user.hash)return alert('الإيميل أو كلمة السر غلط');
+  sessionStorage.setItem(KEY+'-in',user.hash);locked=false;render();sync();
+}
+function render(){
+  $('#nav').hidden=locked;
+  if(locked){$('#app').innerHTML=lockView();return}
+  $('#app').innerHTML=views[tab]();
+  $('#nav').innerHTML=[['today','النهارده'],['courses','الكورسات'],['tasks','المهام'],['more','المزيد']].map(([k,n])=>`<button class="${k==tab?'on':''}" data-a="tab" data-i="${k}">${n}</button>`).join('');
+  tick();
+}
+function finish(mins){const c=timer.c;timer=null;localStorage.removeItem(KEY+'-timer');if(mins)addMin(mins,c);save()}
+function tick(){
+  if(!timer||locked)return;
+  const left=Math.max(0,Math.round((timer.end-Date.now())/1000));
+  const el=$('#clock');if(el)el.textContent=String(left/60|0).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  if(!left){const m=timer.m;finish(m);alert('عاش! خلصت '+m+' دقيقة. لو خلصت الدرس علّم عليه.')}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const {a,i,m}=b.dataset, c=S.courses.find(x=>x.id===i), t=S.tasks.find(x=>x.id===i), v=s=>$(s).value.trim();
+  if(a==='login')login();
+  else if(a==='forgot'){if(confirm('هيتمسح كل اللي على الجهاز ده، وترجعه بالمزامنة أو النسخة الاحتياطية. تكمل؟')){['','-cfg','-timer','-user'].forEach(x=>localStorage.removeItem(KEY+x));location.reload()}}
+  else if(a==='lock'){sessionStorage.removeItem(KEY+'-in');location.reload()}
+  else if(a==='tab'){tab=i;render()}
+  else if(a==='start'){timer={c:i,m:+m,end:Date.now()+m*60000};localStorage.setItem(KEY+'-timer',JSON.stringify(timer));render()}
+  else if(a==='stop')finish(Math.max(0,Math.min(timer.m,Math.floor(timer.m-(timer.end-Date.now())/60000))));
+  else if(a==='lesson'&&c.done<c.total){c.done++;c.last=Date.now();save()}
+  else if(a==='minus'&&c.done){c.done--;save()}
+  else if(a==='toggle'){if(!c.active&&active().length>=2)return alert('عندك كورسين نشطين. أجّل واحد الأول.');c.active=!c.active;save()}
+  else if(a==='cdel'&&confirm('تمسح الكورس؟')){S.courses=S.courses.filter(x=>x!==c);save()}
+  else if(a==='cadd'){const total=+v('#ct');if(!v('#cn')||total<1)return alert('اكتب الاسم وعدد الدروس');S.courses.push({id:id(),name:v('#cn'),total,done:Math.min(total,+v('#cd')||0),mins:+v('#cm')||30,active:active().length<2});save()}
+  else if(a==='tadd'){if(!v('#tt'))return alert('اكتب المطلوب');S.tasks.push({id:id(),title:v('#tt'),type:v('#ty'),date:v('#td')||day(),time:v('#th'),done:false});save()}
+  else if(a==='tdone'){t.done=!t.done;save()}
+  else if(a==='tdel'&&confirm('تمسح المهمة؟')){S.tasks=S.tasks.filter(x=>x!==t);save()}
+  else if(a==='cal')calendar(t);
+  else if(a==='theme')setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+  else if(a==='mail')mail();
+  else if(a==='connect'){cfg.token=v('#tk');store();msg='جاري المزامنة...';render();sync()}
+  else if(a==='logout'){cfg={token:'',gist:'',synced:0};store();msg='اتفصل';render()}
+  else if(a==='export')download('yomi-backup.json',JSON.stringify(S),'application/json');
+});
+document.addEventListener('keydown',e=>{if(locked&&e.key==='Enter'&&e.target.tagName==='INPUT')login()});
+document.addEventListener('change',async e=>{
+  const k=e.target.dataset.c;
+  if(k==='goal'){S.goal=+e.target.value;save()}
+  if(k==='import'){try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.courses))throw 0;if(confirm('تستبدل البيانات الحالية؟')){S={...fresh(),...d};save()}}catch(x){alert('الملف ده مش نسخة صحيحة')}}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+setInterval(tick,1000);
+render();sync();
+</script>
+</body>
+</html>
