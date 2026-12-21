@@ -2,216 +2,221 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>يومي — منظم كريم</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151413">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>يومي</title>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f5fb;--card:#fff;--ink:#1b2140;--mute:#626a8a;--line:#e1e5f2;--brand:#4f46e5;--on:#fff;--sun:#f59e0b;color-scheme:light}
-:root[data-theme=dark]{--bg:#0f1224;--card:#1a1f38;--ink:#eceefb;--mute:#a3a9c9;--line:#2d3356;--brand:#8b85ff;--on:#10132a;--sun:#fbbf24;color-scheme:dark}
+:root{--bg:#f6f2ed;--card:#fff;--ink:#231f1c;--mute:#7b726b;--line:#e6ded6;--acc:#e8683f;--on:#fff;color-scheme:light}
+:root[data-theme=dark]{--bg:#151413;--card:#201e1d;--ink:#f3eee9;--mute:#a49b93;--line:#36322f;--acc:#ec7650;--on:#1a0f0a;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.7 'Readex Pro',Tahoma,sans-serif;padding-bottom:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 'Readex Pro',Tahoma,sans-serif;padding-bottom:110px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;padding-top:calc(12px + env(safe-area-inset-top));border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.logo{font-size:1.8rem;font-weight:700}.logo:after{content:'';display:inline-block;width:8px;height:8px;border-radius:9px;background:var(--acc);margin-inline-start:5px}
 main{max-width:640px;margin:auto;padding:16px}
-h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:22px 0 8px}
-.mute{color:var(--mute);font-size:.88rem}
-.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
-.now{background:linear-gradient(135deg,#3730a3,#6d28d9 60%,#0e7490);color:#fff;border:0;padding:20px;box-shadow:0 10px 26px #4f46e544}.now button{background:#fff;color:#2e2a72;border:0}
-#theme{float:left;margin-top:4px}.now .mute{color:inherit;opacity:.75}
-.big{font-size:2.8rem;font-weight:700;direction:ltr;text-align:center}
-.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),#10b981)}
-button,input,select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:8px 12px;background:var(--card);color:var(--ink)}
-input,select{width:100%;margin:4px 0}
-button{cursor:pointer;font-weight:500}
-.go{background:var(--brand);border-color:var(--brand);color:var(--on)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-nav[hidden]{display:none}
-nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px}
-nav button{flex:1;max-width:130px;border:0}nav button.on{background:var(--brand);color:var(--on)}
-.done{text-decoration:line-through;opacity:.55}
+h1{font-size:1.9rem;margin:6px 0}h2{font-size:1.1rem;margin:20px 0 6px}
+.mute{color:var(--mute);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.card.now{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+input,select{width:100%;margin:5px 0}
+button{cursor:pointer}.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px;gap:5px;margin:12px 0}
+.seg button{flex:1;border:0;background:none}.seg .on{background:var(--acc);color:var(--on);font-weight:700}
+.bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--acc)}
+nav{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav[hidden],#fab[hidden]{display:none}
+nav button{border:0;background:none;color:var(--mute);font-size:.7rem;padding:4px 0;display:flex;flex-direction:column;align-items:center}
+nav .on{color:var(--acc);font-weight:700}nav span{font-size:1.25rem}
+#fab{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));inset-inline-start:18px;width:58px;height:58px;border-radius:18px;font-size:2rem;line-height:1;padding:0;z-index:7;box-shadow:0 8px 20px #0005}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-inline-end:5px solid var(--c);border-radius:16px;padding:11px 14px;margin:10px 0}
+.item .t{flex:1}.item.d .t{text-decoration:line-through;opacity:.55}
+.ck{width:30px;height:30px;border-radius:9px;border:2px solid var(--c);padding:0;flex:none;color:#fff}.d .ck{background:var(--c)}
+.chip{display:inline-block;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);border-radius:22px;padding:3px 12px;margin:3px;font-size:.88rem;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;text-align:center}
+.cell{aspect-ratio:1;position:relative;display:grid;place-items:center;border:0;padding:0;background:none;border-radius:14px;font-size:.9rem}
+.cell svg{position:absolute;inset:0;width:100%;height:100%}
+.cell.rest{background:color-mix(in srgb,var(--acc) 14%,transparent)}.cell.sel{background:color-mix(in srgb,var(--acc) 28%,transparent);font-weight:700}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.dot{width:11px;height:11px;border-radius:50%}
+.bars{display:flex;gap:8px;height:130px}.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.col i{width:100%;background:var(--acc);border-radius:8px 8px 0 0;min-height:3px}.col small{color:var(--mute);font-size:.7rem}
+.tl{display:flex;overflow-x:auto;padding:4px 0}
+.stp{min-width:88px;flex:none;text-align:center;font-size:.82rem;position:relative}
+.stp:before{content:'';position:absolute;top:45px;inset-inline:0;height:4px;background:var(--c)}
+.you{height:26px;font-size:.72rem}.you b{background:var(--c);color:#fff;border-radius:12px;padding:2px 9px;font-weight:500}
+.nd{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;margin:6px auto;border:3px solid var(--c);background:var(--card);display:grid;place-items:center;padding:0;color:#fff}
+.nd.dn{background:var(--c)}.nd.me{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent)}
+.hold{opacity:.6}.hold .nd{border-style:dashed}
+.badge{background:var(--acc);color:var(--on);border-radius:12px;padding:1px 10px;font-size:.75rem}
+#sheet{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;z-index:20}#sheet.on{display:flex}
+#sheet>div{background:var(--bg);width:100%;max-width:640px;margin:auto;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px}
+label.chip input{width:auto;margin:0 0 0 4px}
 </style>
 </head>
 <body>
-<main><button id="theme" data-a="theme"></button><div id="app"></div></main>
-<nav id="nav"></nav>
+<header><div class="logo">يومي</div><button data-a="theme" id="theme"></button></header>
+<main id="app"></main>
+<button id="fab" class="go" data-a="add" hidden>＋</button>
+<nav id="nav" hidden></nav>
+<div id="sheet"></div>
 <script>
-const KEY='yomi-v1', FILE='yomi-data.json';
-const fresh=()=>({updated:0,goal:120,courses:[],tasks:[],log:{}});
-let S=fresh();
-try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
-let cfg={token:'',gist:'',synced:0};
-try{cfg={...cfg,...JSON.parse(localStorage.getItem(KEY+'-cfg'))}}catch(e){}
-let tab='today', msg='', timer=null;
-try{timer=JSON.parse(localStorage.getItem(KEY+'-timer'))}catch(e){}
-
-function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(KEY+'-theme',t)}catch(e){}const b=document.getElementById('theme');b.textContent=t==='dark'?'☀️ نهاري':'🌙 ليلي'}
-let saved;try{saved=localStorage.getItem(KEY+'-theme')}catch(e){}
-setTheme(saved||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
-function mail(){
-  const c=next(), due=S.tasks.filter(t=>!t.done&&t.date<=day()).sort(byTime);
-  const body=(c?'المذاكرة: '+c.name+' - الدرس '+(c.done+1)+'\n':'')+'المهام:\n'+(due.map(t=>'- '+t.title+' '+t.time).join('\n')||'مفيش');
-  location.href='mailto:?subject='+encodeURIComponent('المطلوب مني '+day())+'&body='+encodeURIComponent(body);
-}
+const KEY='yomi-v1',FILE='yomi-data.json';
+const CATS=[['عبادة','#1bb5a6'],['عمل','#7c83f0'],['دراسة','#b583f0'],['رياضة','#e8904f'],['لغة','#4f9bdc'],['أهل','#e0668a'],['أخرى','#58b87a']];
+const col=i=>(CATS[i]||CATS[6])[1];
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],SH=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+const fresh=()=>({updated:0,rest:5,tracks:[],items:[],done:{}});
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-function store(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-cfg',JSON.stringify(cfg))}catch(e){msg='تعذر الحفظ على الجهاز'}}
-let pushT;
-function save(){S.updated=Date.now();store();render();clearTimeout(pushT);pushT=setTimeout(sync,2000)}
+const dow=ds=>new Date(ds+'T12:00').getDay();
+const fmt=t=>{if(!t)return'';const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'ص':'م')};
+const fmtDate=ds=>new Date(ds+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+const bar=(v,t)=>`<div class="bar"><i style="width:${t?Math.min(100,v/t*100):0}%"></i></div>`;
 
-/* المزامنة عن طريق GitHub Gist */
-async function gh(path,method='GET',body){
-  const r=await fetch('https://api.github.com/'+path,{method,cache:'no-store',headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
-  if(!r.ok)throw new Error(r.status);
-  return r.json();
+function norm(d){ // يحوّل بيانات النسخة القديمة تلقائيا
+  d={...fresh(),...d};
+  if(d.courses){d.courses.forEach((c,i)=>{const n=Math.min(c.total,30);d.tracks.push({id:c.id,name:c.name,color:i%7,pri:false,st:c.active?'cur':'hold',steps:[...Array(n)].map((_,k)=>({n:'الدرس '+(k+1),d:k<c.done*n/c.total}))})});delete d.courses}
+  if(d.tasks){const M={'شغل':1,'تدريب':3,'مذاكرة':2,'شخصي':6};d.tasks.forEach(t=>{d.items.push({id:t.id,title:t.title,time:t.time||'',cat:M[t.type]??6,date:t.date,days:null});if(t.done)(d.done[t.date]=d.done[t.date]||[]).push(t.id)});delete d.tasks}
+  delete d.log;delete d.goal;return d;
 }
-let busy=false;
-async function sync(){
-  if(locked||!cfg.token||busy)return; busy=true;
-  try{
-    const files={files:{[FILE]:{content:''}}};
-    if(!cfg.gist){
-      const found=(await gh('gists?per_page=100')).find(g=>g.files[FILE]);
-      if(found){cfg.gist=found.id;cfg.synced=0}
-    }
-    let remote=null;
-    if(cfg.gist)remote=JSON.parse((await gh('gists/'+cfg.gist)).files[FILE].content);
-    let take=remote&&remote.updated>cfg.synced;
-    if(take&&S.updated>cfg.synced)take=confirm('فيه تعديلات هنا وعلى جهاز تاني.\nموافق = خد نسخة الجهاز التاني\nإلغاء = احتفظ بنسخة الجهاز ده');
-    if(take)S=remote;
-    else if(!remote||S.updated!==remote.updated){
-      files.files[FILE].content=JSON.stringify(S);
-      if(cfg.gist)await gh('gists/'+cfg.gist,'PATCH',files);
-      else cfg.gist=(await gh('gists','POST',{...files,public:false})).id;
-    }
-    cfg.synced=S.updated;store();msg='اتزامن ✓';
-  }catch(e){msg='المزامنة فشلت ('+e.message+') راجع النت أو الرمز'}
-  busy=false;
-  if(!document.activeElement.matches('input,select'))render();
-}
-
-const active=()=>S.courses.filter(c=>c.active&&c.done<c.total);
-function next(){ // الكورس الأقل مذاكرة مؤخرا
-  return active().sort((a,b)=>(a.last||0)-(b.last||0))[0];
-}
-function streak(){let n=0,d=new Date();if(!S.log[day(d)])d.setDate(d.getDate()-1);while(S.log[day(d)]){n++;d.setDate(d.getDate()-1)}return n}
-function addMin(m,cid){S.log[day()]=(S.log[day()]||0)+m;const c=S.courses.find(c=>c.id===cid);if(c)c.last=Date.now()}
-function eta(c){
-  const perDay=S.goal/Math.max(1,active().length);
-  const d=new Date();d.setDate(d.getDate()+Math.ceil((c.total-c.done)*c.mins/perDay));
-  return d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});
-}
-function calendar(t){
-  const s=(t.date+'T'+(t.time||'20:00')).replace(/[-:]/g,'')+'00';
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//yomi//AR','BEGIN:VEVENT','UID:'+t.id+'@yomi','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+s,'DURATION:PT30M','SUMMARY:'+t.title.replace(/[,;\\]/g,' '),'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:تذكير','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  download('reminder.ics',ics,'text/calendar');
-}
-function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
-const bar=(v,t)=>`<div class="bar"><i style="width:${Math.min(100,v/t*100)}%"></i></div>`;
-const taskRow=t=>`<div class="box"><div class="${t.done?'done':''}">${esc(t.title)}</div><div class="mute">${t.type} ${t.date} ${t.time}</div><div class="row"><button data-a="tdone" data-i="${t.id}">${t.done?'رجّعها':'خلصت'}</button><button data-a="cal" data-i="${t.id}">ضيف للتقويم</button><button data-a="tdel" data-i="${t.id}">امسح</button></div></div>`;
-const byTime=(a,b)=>(a.date+a.time).localeCompare(b.date+b.time);
-
-const views={
-today(){
-  const m=S.log[day()]||0, c=next(), due=S.tasks.filter(t=>!t.done&&t.date<=day()).sort(byTime);
-  const cheer=m>=S.goal?'برافو يا كريم، حققت هدف النهارده!':m?'بداية ممتازة، كمّل.':'ربع ساعة بس وتبقى بدأت.';
-  let now;
-  if(timer){const cc=S.courses.find(x=>x.id===timer.c);now=`<div class="mute">بتذاكر ${esc(cc?cc.name:'')}</div><div class="big" id="clock"></div><div class="row"><button data-a="stop">وقّف واحسب الوقت</button></div>`}
-  else if(c)now=`<div class="mute">المطلوب دلوقتي</div><h1>${esc(c.name)}</h1><div>الدرس رقم ${c.done+1} من ${c.total}</div><div class="row">${[15,25,45].map(n=>`<button data-a="start" data-i="${c.id}" data-m="${n}">${n} دقيقة</button>`).join('')}<button data-a="lesson" data-i="${c.id}">خلصت الدرس</button></div>`;
-  else now='<h1>ضيف أول كورس</h1><div class="row"><button data-a="tab" data-i="courses">روح للكورسات</button></div>';
-  return `<h1>أهلاً يا كريم</h1><div class="mute">${new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}، أيام متتالية: ${streak()}</div>
-  <div class="box now">${now}</div>
-  <div class="box">ذاكرت ${m} من ${S.goal} دقيقة${bar(m,S.goal)}<div class="mute">${cheer}</div>
-  <select data-c="goal">${[30,60,90,120,180].map(n=>`<option value="${n}" ${n==S.goal?'selected':''}>وقتي المتاح: ${n} دقيقة</option>`).join('')}</select></div>
-  <h2>مهام النهارده والمتأخر</h2>${due.map(taskRow).join('')||'<div class="mute">مفيش مهام مستحقة.</div>'}`;
-},
-courses(){
-  const list=[...S.courses].sort((a,b)=>b.active-a.active);
-  return `<h1>الكورسات</h1><div class="mute">كورسين نشطين بس، والباقي ينتظر دوره.</div>
-  <div class="box"><input id="cn" placeholder="اسم الكورس"><input id="ct" type="number" min="1" placeholder="عدد الدروس"><input id="cd" type="number" min="0" placeholder="خلصت منهم كام"><input id="cm" type="number" min="1" placeholder="مدة الدرس بالدقايق"><button class="go" data-a="cadd">ضيف الكورس</button></div>`+
-  list.map(c=>`<div class="box"><b>${esc(c.name)}</b>${bar(c.done,c.total)}<div class="mute">${c.done} من ${c.total}. ${c.done>=c.total?'خلص، مبروك!':c.active?'المتوقع تخلصه '+eta(c):'في الانتظار'}</div><div class="row"><button data-a="lesson" data-i="${c.id}">+ درس</button><button data-a="minus" data-i="${c.id}">− درس</button><button data-a="toggle" data-i="${c.id}">${c.active?'أجّله':'فعّله'}</button><button data-a="cdel" data-i="${c.id}">امسح</button></div></div>`).join('');
-},
-tasks(){
-  return `<h1>المهام والمواعيد</h1>
-  <div class="box"><input id="tt" placeholder="المطلوب إيه؟"><select id="ty"><option>شغل</option><option>تدريب</option><option>مذاكرة</option><option>شخصي</option></select><input id="td" type="date" value="${day()}"><input id="th" type="time"><button class="go" data-a="tadd">ضيف المهمة</button></div>
-  ${[...S.tasks].sort((a,b)=>a.done-b.done||byTime(a,b)).map(taskRow).join('')}`;
-},
-more(){
-  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return d});
-  const total=days.reduce((s,d)=>s+(S.log[day(d)]||0),0);
-  return `<h1>مراجعة الأسبوع</h1><div class="box"><b>${total} دقيقة في آخر 7 أيام</b>${days.map(d=>`<div class="mute">${d.toLocaleDateString('ar-EG',{weekday:'long'})}: ${S.log[day(d)]||0} دقيقة${bar(S.log[day(d)]||0,S.goal)}</div>`).join('')}</div>
-  <h2>المزامنة</h2><div class="box"><div class="mute">حط رمز GitHub (صلاحية gist بس) على كل جهاز. ${esc(msg)}</div><input id="tk" type="password" dir="ltr" placeholder="ghp_..." value="${esc(cfg.token)}"><div class="row"><button class="go" data-a="connect">زامن</button><button data-a="logout">افصل الجهاز</button></div></div>
-  <h2>الإيميل</h2><div class="box"><button data-a="mail">ابعت ملخص النهارده بالإيميل</button></div>
-  <h2>الأمان</h2><div class="box"><button data-a="lock">اقفل البرنامج</button></div>
-  <h2>نسخة احتياطية</h2><div class="box"><button data-a="export">نزّل نسخة</button><input type="file" accept=".json" data-c="import"></div>`;
-}};
-let locked=true, user=null;
+let S=fresh();try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+let cfg={token:'',gist:'',synced:0};try{cfg={...cfg,...JSON.parse(localStorage.getItem(KEY+'-cfg'))}}catch(e){}
+let tab='today',sel=day(),mOff=0,mt='rings',pf='all',msg='',locked=true,user=null;
 try{user=JSON.parse(localStorage.getItem(KEY+'-user'));locked=!(user&&sessionStorage.getItem(KEY+'-in')===user.hash)}catch(e){}
-async function hashPass(email,pass,salt){
-  const enc=new TextEncoder();
-  const k=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);
-  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt+email),iterations:200000},k,256);
-  return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
-}
-function lockView(){
-  return `<h1>${user?'تسجيل الدخول':'اعمل حسابك'}</h1><div class="box"><input id="le" type="email" dir="ltr" autocomplete="username" placeholder="الإيميل"><input id="lp" type="password" dir="ltr" autocomplete="${user?'current-password':'new-password'}" placeholder="كلمة السر">${user?'':'<input id="lp2" type="password" dir="ltr" autocomplete="new-password" placeholder="أكد كلمة السر">'}<button class="go" data-a="login">${user?'دخول':'إنشاء الحساب'}</button>${user?' <button data-a="forgot">نسيت كلمة السر</button>':''}</div>`;
-}
-async function login(){
-  const email=$('#le').value.trim().toLowerCase(), pass=$('#lp').value;
-  if(!email.includes('@')||pass.length<6)return alert('اكتب إيميل صحيح وكلمة سر 6 حروف على الأقل');
-  if(!user){
-    if(pass!==$('#lp2').value)return alert('كلمتين السر مش زي بعض');
-    const salt=id()+id();user={salt,hash:await hashPass(email,pass,salt)};
-    localStorage.setItem(KEY+'-user',JSON.stringify(user));
-  }else if(await hashPass(email,pass,user.salt)!==user.hash)return alert('الإيميل أو كلمة السر غلط');
-  sessionStorage.setItem(KEY+'-in',user.hash);locked=false;render();sync();
-}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-cfg',JSON.stringify(cfg))}catch(e){msg='تعذر الحفظ على الجهاز'}}
+let pushT;function save(){S.updated=Date.now();store();render();clearTimeout(pushT);pushT=setTimeout(sync,2000)}
+
+/* المهام */
+function itemsOn(ds){const w=dow(ds);return S.items.filter(i=>i.date===ds||(i.days&&i.days.includes(w)&&w!==S.rest)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))}
+const isDone=(i,ds)=>(S.done[ds]||[]).includes(i.id);
+function toggle(i,ds){const a=S.done[ds]=S.done[ds]||[],k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);save()}
+const streak=()=>{let n=0,d=new Date();if(!(S.done[day(d)]||[]).length)d.setDate(d.getDate()-1);while((S.done[day(d)]||[]).length){n++;d.setDate(d.getDate()-1)}return n};
+const rows=(L,ds)=>L.map(i=>{const x=isDone(i,ds);return`<div class="item ${x?'d':''}" style="--c:${col(i.cat)}"><button class="ck" data-a="chk" data-i="${i.id}" data-d="${ds}">${x?'✓':''}</button><div class="t" data-a="edit" data-i="${i.id}">${esc(i.title)}</div><span class="mute">${fmt(i.time)}</span></div>`}).join('')||'<div class="mute">مفيش حاجة في اليوم ده. دوس ＋ عشان تضيف.</div>';
+
+/* الواجهات */
+const views={
+today(){const ds=day(),L=itemsOn(ds),n=L.filter(i=>isDone(i,ds)).length;
+  const cheer=!L.length?'يوم فاضي، ضيف اللي ناوي عليه.':n===L.length?'برافو يا كريم، خلصت يومك كله!':n?'بداية ممتازة، كمّل.':'أول خطوة هي الأصعب، ابدأ بأسهل واحدة.';
+  const nx=S.tracks.filter(t=>t.st==='cur'&&t.steps.some(s=>!s.d)).map(t=>{const s=t.steps.find(s=>!s.d);return`<div class="card" style="border-inline-end:5px solid ${col(t.color)}"><div class="mute">خطوتك الجاية في ${esc(t.name)}</div><b>${esc(s.n)}</b><div class="row"><button class="go" data-a="step" data-i="${t.id}">خلصتها</button></div></div>`}).join('');
+  return`<h1>اليوم</h1><div class="mute">${fmtDate(ds)}، أيام متتالية: ${streak()}</div><div class="card">${n} من ${L.length} خلصت${bar(n,L.length)}<div class="mute">${cheer}</div></div>${nx}${rows(L,ds)}`},
+week(){const t0=new Date();t0.setDate(t0.getDate()-(t0.getDay()+1)%7);let h='<h1>الأسبوع</h1>';
+  for(let k=0;k<7;k++){const d=new Date(t0);d.setDate(t0.getDate()+k);const ds=day(d),L=itemsOn(ds);
+    h+=`<div class="card ${ds===day()?'now':''}"><div class="row" style="margin:0"><b>${WD[d.getDay()]}</b><span class="mute">${d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}${ds===day()?' · اليوم':''}</span><button style="margin-inline-start:auto" data-a="add" data-d="${ds}">＋</button></div>${L.map(i=>`<span class="chip" style="--c:${col(i.cat)}" data-a="edit" data-i="${i.id}">${fmt(i.time)} ${esc(i.title)}</span>`).join('')}</div>`}
+  return h},
+month(){const f=new Date(new Date().getFullYear(),new Date().getMonth()+mOff,1),Y=f.getFullYear(),M=f.getMonth(),nd=new Date(Y,M+1,0).getDate(),off=(f.getDay()+1)%7;
+  const hj=x=>new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long'}).format(x),hy=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{year:'numeric'}).format(f);
+  let h=`<div class="row" style="justify-content:space-between"><div><h1>${f.toLocaleDateString('ar-EG',{month:'long',year:'numeric'})}</h1><div class="mute">${hj(f)} - ${hj(new Date(Y,M,nd))} ${hy}</div></div><div class="row"><button data-a="mo" data-i="-1">›</button><button data-a="mo" data-i="1">‹</button></div></div>
+  <div class="seg"><button class="${mt==='rings'?'on':''}" data-a="mt" data-i="rings">الحلقات</button><button class="${mt==='habits'?'on':''}" data-a="mt" data-i="habits">العادات</button></div>`;
+  if(mt==='habits'){const H=S.items.filter(i=>i.days);return h+(H.map(it=>{let dots='',a=0,b=0;for(let k=1;k<=nd;k++){const ds=day(new Date(Y,M,k)),w=dow(ds);if(!it.days.includes(w)||w===S.rest)continue;b++;const ok=isDone(it,ds);a+=ok;dots+=`<i class="dot" style="background:${ok?col(it.cat):'var(--line)'}"></i>`}return`<div class="card"><b>${esc(it.title)}</b> <span class="mute">${a} من ${b} يوم</span><div class="dots">${dots}</div></div>`}).join('')||'<div class="mute">العادات هي المهام المتكررة. ضيف مهمة وخليها "كل يوم" أو "أيام محددة".</div>')}
+  h+='<div class="card"><div class="cal">'+[6,0,1,2,3,4,5].map(i=>`<div class="mute">${SH[i]}</div>`).join('')+'<i></i>'.repeat(off);
+  for(let k=1;k<=nd;k++){const ds=day(new Date(Y,M,k)),L=itemsOn(ds),n=L.filter(i=>isDone(i,ds)).length,p=L.length?n/L.length*100:0;
+    h+=`<button class="cell ${dow(ds)===S.rest?'rest':''} ${ds===sel?'sel':''}" data-a="sel" data-d="${ds}"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="${p} 100" transform="rotate(-90 20 20)"/></svg>${k}</button>`}
+  const L=itemsOn(sel),n=L.filter(i=>isDone(i,sel)).length;
+  return h+`</div><div class="mute" style="margin-top:10px">يوم الراحة: ${WD[S.rest]}</div></div><div class="row" style="justify-content:space-between"><b>${fmtDate(sel)}</b><span class="mute">${n} من ${L.length}</span></div>${rows(L,sel)}`},
+stats(){let tot=0,dn=0,bars='';const cat=CATS.map(()=>0);
+  for(let k=29;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const ds=day(d),L=itemsOn(ds),n=L.filter(i=>isDone(i,ds)).length;tot+=L.length;dn+=n;L.forEach(i=>isDone(i,ds)&&cat[i.cat]++);if(k<7)bars+=`<div class="col"><i style="height:${L.length?n/L.length*100:0}%"></i><small>${SH[d.getDay()]}</small></div>`}
+  const st=S.tracks.reduce((s,t)=>s+t.steps.filter(x=>x.d).length,0),mx=Math.max(1,...cat);
+  return`<h1>الإحصائيات</h1><div class="card"><div class="mute">التزامك آخر 30 يوم</div><h1>${tot?Math.round(dn/tot*100):0}%</h1>${bar(dn,tot)}<div class="mute">خلصت ${dn} من ${tot} · أيام متتالية: ${streak()} · خطوات منتهية في الخطة: ${st}</div></div>
+  <div class="card"><b>آخر 7 أيام</b><div class="bars" style="margin-top:10px">${bars}</div></div>
+  <div class="card"><b>حسب النوع (آخر 30 يوم)</b>${CATS.map((c,i)=>`<div class="mute" style="margin-top:8px">${c[0]}: ${cat[i]}</div><div class="bar"><i style="width:${cat[i]/mx*100}%;background:${c[1]}"></i></div>`).join('')}</div>`},
+plan(){const T=S.tracks,all=T.reduce((s,t)=>s+t.steps.length,0),dn=T.reduce((s,t)=>s+t.steps.filter(x=>x.d).length,0);
+  const stOf=t=>t.steps.length&&t.steps.every(s=>s.d)?'end':t.st,SN={end:'منتهية',cur:'الحالية',next:'قادمة',hold:'مؤجّل'};
+  const list=T.filter(t=>pf==='all'||stOf(t)===pf).sort((a,b)=>b.pri-a.pri);
+  return`<div class="row" style="justify-content:space-between"><h1>الخطة</h1><button class="go" data-a="tnew">＋ مسار</button></div><div class="mute">كل مسار له خطوات بالترتيب وبينتهي عند هدفك.</div>
+  <div class="seg" style="overflow-x:auto">${[['all','الكل'],['cur','الحالية'],['next','قادمة'],['end','منتهية'],['hold','مؤجّل']].map(([k,n])=>`<button class="${pf===k?'on':''}" data-a="pf" data-i="${k}">${n}</button>`).join('')}</div>
+  <div class="card"><b>الخطوات المنتهية: ${dn} من ${all}</b><div class="mute">مسارات نشطة: ${T.filter(t=>t.st==='cur').length} · مؤجّلة: ${T.filter(t=>t.st==='hold').length}</div>${bar(dn,all)}</div>`+
+  list.map(t=>{const s=stOf(t),first=t.steps.findIndex(x=>!x.d);return`<div class="card ${s==='hold'?'hold':''}" style="--c:${col(t.color)}"><div class="row" style="margin:0"><b style="color:var(--c);font-size:1.1rem">${esc(t.name)}</b>${t.pri?'<span class="badge">أولوية</span>':''}<span class="mute" style="margin-inline-start:auto">${t.steps.filter(x=>x.d).length} من ${t.steps.length} · ${SN[s]}</span></div>
+  <div class="tl">${t.steps.map((x,k)=>`<div class="stp"><div class="you">${k===first&&s!=='hold'?'<b>أنت هنا</b>':''}</div><button class="nd ${x.d?'dn':''} ${k===first&&s!=='hold'?'me':''}" data-a="sn" data-i="${t.id}" data-k="${k}">${x.d?'✓':''}</button>${esc(x.n)}</div>`).join('')}</div>
+  <div class="row"><button class="go" data-a="step" data-i="${t.id}">خلصت الخطوة</button><button data-a="sadd" data-i="${t.id}">＋ خطوة</button><button data-a="pri" data-i="${t.id}">${t.pri?'شيل الأولوية':'أولوية'}</button><button data-a="cyc" data-i="${t.id}">${t.st==='cur'?'أجّله':t.st==='hold'?'خليه قادم':'فعّله'}</button><button data-a="tdel" data-i="${t.id}">امسح</button></div></div>`}).join('')||'<div class="mute">مفيش مسارات هنا. ضيف مسار زي "كورس إكسل" وخطواته.</div>'},
+more(){return`<h1>الإعدادات</h1><div class="card"><b>يوم الراحة</b><select data-c="rest">${WD.map((n,i)=>`<option value="${i}" ${i===S.rest?'selected':''}>${n}</option>`).join('')}</select><div class="row"><button data-a="notif">فعّل التنبيهات</button><button data-a="mail">ملخص النهارده بالإيميل</button></div></div>
+  <div class="card"><b>المزامنة بين الأجهزة</b><div class="mute">رمز GitHub بصلاحية gist بس. ${esc(msg)}</div><input id="tk" type="password" dir="ltr" placeholder="ghp_..." value="${esc(cfg.token)}"><div class="row"><button class="go" data-a="connect">زامن</button><button data-a="logout">افصل الجهاز</button></div></div>
+  <div class="card"><b>نسخة احتياطية</b><div class="row"><button data-a="export">نزّل نسخة</button></div><input type="file" accept=".json" data-c="import"></div>
+  <div class="card"><button data-a="lock">اقفل البرنامج</button></div>`}};
+
+/* شاشات الإضافة */
+const sheet=h=>{$('#sheet').innerHTML='<div>'+h+'</div>';$('#sheet').classList.add('on')},closeSheet=()=>$('#sheet').classList.remove('on');
+function openItem(eid,ds){const it=S.items.find(i=>i.id===eid)||{title:'',time:'',cat:0,date:ds||sel,days:null},r=it.days?(it.days.length===7?'d':'w'):'o';
+  sheet(`<h2>${eid?'تعديل':'مهمة جديدة'}</h2><input id="f-t" placeholder="المطلوب إيه؟" value="${esc(it.title)}"><input id="f-h" type="time" value="${it.time}"><select id="f-c">${CATS.map((c,i)=>`<option value="${i}" ${i==it.cat?'selected':''}>${c[0]}</option>`).join('')}</select>
+  <select id="f-r"><option value="o">مرة واحدة</option><option value="d">كل يوم</option><option value="w">أيام محددة</option></select><div class="mute">التاريخ (للمرة الواحدة)</div><input id="f-d" type="date" value="${it.date||ds||day()}"><div class="mute">الأيام (للتكرار)</div><div class="row" id="f-w">${WD.map((n,i)=>`<label class="chip" style="--c:var(--acc)"><input type="checkbox" value="${i}" ${it.days&&it.days.includes(i)?'checked':''}>${n}</label>`).join('')}</div>
+  <div class="row"><button class="go" data-a="isave" data-i="${eid||''}">حفظ</button><button data-a="close">إلغاء</button>${eid?`<button data-a="idel" data-i="${eid}">امسح</button>`:''}</div>`);$('#f-r').value=r}
+function saveItem(eid){const t=$('#f-t').value.trim();if(!t)return alert('اكتب المطلوب');const r=$('#f-r').value;let days=null,date=null;
+  if(r==='d')days=[0,1,2,3,4,5,6];else if(r==='w'){days=[...document.querySelectorAll('#f-w input:checked')].map(x=>+x.value);if(!days.length)return alert('اختار يوم على الأقل')}else date=$('#f-d').value||day();
+  const o={id:eid||id(),title:t,time:$('#f-h').value,cat:+$('#f-c').value,date,days},k=S.items.findIndex(x=>x.id===eid);k<0?S.items.push(o):S.items[k]=o;closeSheet();save()}
+function openTrack(){sheet(`<h2>مسار جديد</h2><input id="f-n" placeholder="اسم المسار، مثلا: كورس إكسل"><select id="f-c">${CATS.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('')}</select><input id="f-s" placeholder="الخطوات بينها فاصلة: الأساسيات، المعادلات، الجداول"><div class="row"><button class="go" data-a="tsave">حفظ</button><button data-a="close">إلغاء</button></div>`)}
+
+/* الشاشة الرئيسية */
+const NAV=[['today','اليوم','✅'],['week','الأسبوع','📅'],['month','الشهر','🗓️'],['stats','الإحصائيات','📊'],['plan','الخطة','🚩'],['more','الإعدادات','⚙️']];
 function render(){
-  $('#nav').hidden=locked;
+  $('#nav').hidden=locked;$('#fab').hidden=locked||!['today','week','month'].includes(tab);$('#fab').dataset.d=tab==='month'?sel:day();
   if(locked){$('#app').innerHTML=lockView();return}
   $('#app').innerHTML=views[tab]();
-  $('#nav').innerHTML=[['today','النهارده'],['courses','الكورسات'],['tasks','المهام'],['more','المزيد']].map(([k,n])=>`<button class="${k==tab?'on':''}" data-a="tab" data-i="${k}">${n}</button>`).join('');
-  tick();
+  $('#nav').innerHTML=NAV.map(([k,n,e])=>`<button class="${k===tab?'on':''}" data-a="tab" data-i="${k}"><span>${e}</span>${n}</button>`).join('');
 }
-function finish(mins){const c=timer.c;timer=null;localStorage.removeItem(KEY+'-timer');if(mins)addMin(mins,c);save()}
-function tick(){
-  if(!timer||locked)return;
-  const left=Math.max(0,Math.round((timer.end-Date.now())/1000));
-  const el=$('#clock');if(el)el.textContent=String(left/60|0).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
-  if(!left){const m=timer.m;finish(m);alert('عاش! خلصت '+m+' دقيقة. لو خلصت الدرس علّم عليه.')}
-}
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(KEY+'-theme',t)}catch(e){}$('#theme').textContent=t==='dark'?'☀️':'🌙'}
+let sv;try{sv=localStorage.getItem(KEY+'-theme')}catch(e){}setTheme(sv||'dark');
+
+/* الدخول */
+async function hashPass(email,pass,salt){const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt+email),iterations:200000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const lockView=()=>`<h1>${user?'تسجيل الدخول':'اعمل حسابك'}</h1><div class="card"><input id="le" type="email" dir="ltr" autocomplete="username" placeholder="الإيميل"><input id="lp" type="password" dir="ltr" autocomplete="${user?'current-password':'new-password'}" placeholder="كلمة السر">${user?'':'<input id="lp2" type="password" dir="ltr" autocomplete="new-password" placeholder="أكد كلمة السر">'}<div class="row"><button class="go" data-a="login">${user?'دخول':'إنشاء الحساب'}</button>${user?'<button data-a="forgot">نسيت كلمة السر</button>':''}</div></div>`;
+async function login(){const email=$('#le').value.trim().toLowerCase(),pass=$('#lp').value;if(!email.includes('@')||pass.length<6)return alert('اكتب إيميل صحيح وكلمة سر 6 حروف على الأقل');
+  if(!user){if(pass!==$('#lp2').value)return alert('كلمتين السر مش زي بعض');const salt=id()+id();user={salt,hash:await hashPass(email,pass,salt)};localStorage.setItem(KEY+'-user',JSON.stringify(user))}
+  else if(await hashPass(email,pass,user.salt)!==user.hash)return alert('الإيميل أو كلمة السر غلط');
+  sessionStorage.setItem(KEY+'-in',user.hash);locked=false;render();sync()}
+
+/* المزامنة */
+async function gh(p,m='GET',b){const r=await fetch('https://api.github.com/'+p,{method:m,cache:'no-store',headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'},body:b&&JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()}
+let busy=false;
+async function sync(){if(locked||!cfg.token||busy)return;busy=true;
+  try{const files={files:{[FILE]:{content:''}}};
+    if(!cfg.gist){const f=(await gh('gists?per_page=100')).find(g=>g.files[FILE]);if(f){cfg.gist=f.id;cfg.synced=0}}
+    let remote=null;if(cfg.gist)remote=JSON.parse((await gh('gists/'+cfg.gist)).files[FILE].content);
+    let take=remote&&remote.updated>cfg.synced;
+    if(take&&S.updated>cfg.synced)take=confirm('فيه تعديلات هنا وعلى جهاز تاني.\nموافق = خد نسخة الجهاز التاني\nإلغاء = احتفظ بنسخة الجهاز ده');
+    if(take)S=norm(remote);
+    else if(!remote||S.updated!==remote.updated){files.files[FILE].content=JSON.stringify(S);if(cfg.gist)await gh('gists/'+cfg.gist,'PATCH',files);else cfg.gist=(await gh('gists','POST',{...files,public:false})).id}
+    cfg.synced=S.updated;store();msg='اتزامن ✓'}catch(e){msg='المزامنة فشلت ('+e.message+')'}
+  busy=false;if(!document.activeElement.matches('input,select'))render()}
+
+/* التنبيهات والإيميل */
+const seen=new Set();
+async function notif(){if(!window.Notification)return alert('المتصفح ما بيدعمش التنبيهات');alert(await Notification.requestPermission()==='granted'?'اتفعلت. بتشتغل والتطبيق شغال في الخلفية، ولتذكير مضمون استخدم سكربت الإيميل.':'اتمنعت، فعّلها من إعدادات المتصفح')}
+setInterval(()=>{if(locked||!window.Notification||Notification.permission!=='granted')return;const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),ds=day();
+  itemsOn(ds).filter(i=>i.time===hm&&!isDone(i,ds)).forEach(i=>{if(seen.has(ds+i.id))return;seen.add(ds+i.id);navigator.serviceWorker.ready.then(r=>r.showNotification('يومي',{body:i.title,icon:'icon-192.png'}))})},20000);
+function mail(){const ds=day(),L=itemsOn(ds).filter(i=>!isDone(i,ds)),nx=S.tracks.filter(t=>t.st==='cur'&&t.steps.some(s=>!s.d)).map(t=>'- '+t.name+': '+t.steps.find(s=>!s.d).n);
+  location.href='mailto:?subject='+encodeURIComponent('المطلوب مني '+ds)+'&body='+encodeURIComponent('المهام:\n'+(L.map(i=>'- '+fmt(i.time)+' '+i.title).join('\n')||'مفيش')+'\n\nالخطوات الجاية:\n'+(nx.join('\n')||'مفيش'))}
+const download=(n,t,ty)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;a.click()};
+
+/* الأحداث */
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');if(!b)return;
-  const {a,i,m}=b.dataset, c=S.courses.find(x=>x.id===i), t=S.tasks.find(x=>x.id===i), v=s=>$(s).value.trim();
-  if(a==='login')login();
-  else if(a==='forgot'){if(confirm('هيتمسح كل اللي على الجهاز ده، وترجعه بالمزامنة أو النسخة الاحتياطية. تكمل؟')){['','-cfg','-timer','-user'].forEach(x=>localStorage.removeItem(KEY+x));location.reload()}}
-  else if(a==='lock'){sessionStorage.removeItem(KEY+'-in');location.reload()}
-  else if(a==='tab'){tab=i;render()}
-  else if(a==='start'){timer={c:i,m:+m,end:Date.now()+m*60000};localStorage.setItem(KEY+'-timer',JSON.stringify(timer));render()}
-  else if(a==='stop')finish(Math.max(0,Math.min(timer.m,Math.floor(timer.m-(timer.end-Date.now())/60000))));
-  else if(a==='lesson'&&c.done<c.total){c.done++;c.last=Date.now();save()}
-  else if(a==='minus'&&c.done){c.done--;save()}
-  else if(a==='toggle'){if(!c.active&&active().length>=2)return alert('عندك كورسين نشطين. أجّل واحد الأول.');c.active=!c.active;save()}
-  else if(a==='cdel'&&confirm('تمسح الكورس؟')){S.courses=S.courses.filter(x=>x!==c);save()}
-  else if(a==='cadd'){const total=+v('#ct');if(!v('#cn')||total<1)return alert('اكتب الاسم وعدد الدروس');S.courses.push({id:id(),name:v('#cn'),total,done:Math.min(total,+v('#cd')||0),mins:+v('#cm')||30,active:active().length<2});save()}
-  else if(a==='tadd'){if(!v('#tt'))return alert('اكتب المطلوب');S.tasks.push({id:id(),title:v('#tt'),type:v('#ty'),date:v('#td')||day(),time:v('#th'),done:false});save()}
-  else if(a==='tdone'){t.done=!t.done;save()}
-  else if(a==='tdel'&&confirm('تمسح المهمة؟')){S.tasks=S.tasks.filter(x=>x!==t);save()}
-  else if(a==='cal')calendar(t);
-  else if(a==='theme')setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-  else if(a==='mail')mail();
-  else if(a==='connect'){cfg.token=v('#tk');store();msg='جاري المزامنة...';render();sync()}
-  else if(a==='logout'){cfg={token:'',gist:'',synced:0};store();msg='اتفصل';render()}
-  else if(a==='export')download('yomi-backup.json',JSON.stringify(S),'application/json');
-});
+  if(e.target.id==='sheet')return closeSheet();
+  const b=e.target.closest('[data-a]');if(!b)return;const{a,i,d,k}=b.dataset,t=S.tracks.find(x=>x.id===i),v=s=>$(s).value.trim();
+  const A={
+    login,close:closeSheet,theme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')},
+    tab(){tab=i;render();scrollTo(0,0)},chk(){toggle(i,d)},add(){openItem(null,d)},edit(){openItem(i)},isave(){saveItem(i)},
+    idel(){if(confirm('تمسح المهمة؟')){S.items=S.items.filter(x=>x.id!==i);closeSheet();save()}},
+    sel(){sel=d;render()},mo(){mOff+=+i;render()},mt(){mt=i;render()},pf(){pf=i;render()},tnew:openTrack,
+    tsave(){const n=v('#f-n');if(!n)return alert('اكتب اسم المسار');const steps=v('#f-s').split(/[,،\n]/).map(x=>x.trim()).filter(Boolean).map(n=>({n,d:false}));S.tracks.push({id:id(),name:n,color:+$('#f-c').value,pri:false,st:'cur',steps});closeSheet();save()},
+    step(){const s=t.steps.find(s=>!s.d);if(s){s.d=true;save()}},sn(){const s=t.steps[+k];s.d=!s.d;save()},
+    sadd(){const n=(prompt('اسم الخطوة الجديدة')||'').trim();if(n){t.steps.push({n,d:false});save()}},
+    pri(){t.pri=!t.pri;save()},cyc(){t.st=t.st==='cur'?'hold':t.st==='hold'?'next':'cur';save()},
+    tdel(){if(confirm('تمسح المسار؟')){S.tracks=S.tracks.filter(x=>x!==t);save()}},
+    forgot(){if(confirm('هيتمسح كل اللي على الجهاز ده، وترجعه بالمزامنة أو النسخة الاحتياطية. تكمل؟')){['','-cfg','-user'].forEach(x=>localStorage.removeItem(KEY+x));location.reload()}},
+    lock(){sessionStorage.removeItem(KEY+'-in');location.reload()},notif,mail,
+    connect(){cfg.token=v('#tk');store();msg='جاري المزامنة...';render();sync()},logout(){cfg={token:'',gist:'',synced:0};store();msg='اتفصل';render()},
+    export(){download('yomi-backup.json',JSON.stringify(S),'application/json')}};
+  A[a]&&A[a]()});
+document.addEventListener('change',async e=>{const k=e.target.dataset.c;
+  if(k==='rest'){S.rest=+e.target.value;save()}
+  if(k==='import'){try{const x=norm(JSON.parse(await e.target.files[0].text()));if(!Array.isArray(x.items))throw 0;if(confirm('تستبدل البيانات الحالية؟')){S=x;save()}}catch(x){alert('الملف ده مش نسخة صحيحة')}}});
 document.addEventListener('keydown',e=>{if(locked&&e.key==='Enter'&&e.target.tagName==='INPUT')login()});
-document.addEventListener('change',async e=>{
-  const k=e.target.dataset.c;
-  if(k==='goal'){S.goal=+e.target.value;save()}
-  if(k==='import'){try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.courses))throw 0;if(confirm('تستبدل البيانات الحالية؟')){S={...fresh(),...d};save()}}catch(x){alert('الملف ده مش نسخة صحيحة')}}
-});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-setInterval(tick,1000);
 render();sync();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
