@@ -12,6 +12,7 @@
 <style>
 :root{--bg:#f6f2ed;--card:#fff;--ink:#231f1c;--mute:#7b726b;--line:#e6ded6;--acc:#e8683f;--on:#fff;color-scheme:light}
 :root[data-theme=dark]{--bg:#151413;--card:#201e1d;--ink:#f3eee9;--mute:#a49b93;--line:#36322f;--acc:#ec7650;--on:#1a0f0a;color-scheme:dark}
+:root[data-theme=white]{--bg:#fff;--card:#f5f6f8;--ink:#1c1f26;--mute:#6b7280;--line:#e4e6eb;--on:#fff;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 'Readex Pro',Tahoma,sans-serif;padding-bottom:110px}
 header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;padding-top:calc(12px + env(safe-area-inset-top));border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
@@ -133,7 +134,7 @@ plan(){const T=S.tracks,all=T.reduce((s,t)=>s+t.steps.length,0),dn=T.reduce((s,t
   list.map(t=>{const s=stOf(t),first=t.steps.findIndex(x=>!x.d);return`<div class="card ${s==='hold'?'hold':''}" style="--c:${col(t.color)}"><div class="row" style="margin:0"><b style="color:var(--c);font-size:1.1rem">${esc(t.name)}</b>${t.pri?'<span class="badge">أولوية</span>':''}<span class="mute" style="margin-inline-start:auto">${t.steps.filter(x=>x.d).length} من ${t.steps.length} · ${SN[s]}</span></div>
   <div class="tl">${t.steps.map((x,k)=>`<div class="stp"><div class="you">${k===first&&s!=='hold'?'<b>أنت هنا</b>':''}</div><button class="nd ${x.d?'dn':''} ${k===first&&s!=='hold'?'me':''}" data-a="sn" data-i="${t.id}" data-k="${k}">${x.d?'✓':''}</button>${esc(x.n)}</div>`).join('')}</div>
   <div class="row"><button class="go" data-a="step" data-i="${t.id}">خلصت الخطوة</button><button data-a="sadd" data-i="${t.id}">＋ خطوة</button><button data-a="pri" data-i="${t.id}">${t.pri?'شيل الأولوية':'أولوية'}</button><button data-a="cyc" data-i="${t.id}">${t.st==='cur'?'أجّله':t.st==='hold'?'خليه قادم':'فعّله'}</button><button data-a="tdel" data-i="${t.id}">امسح</button></div></div>`}).join('')||'<div class="mute">مفيش مسارات هنا. ضيف مسار زي "كورس إكسل" وخطواته.</div>'},
-more(){return`<h1>الإعدادات</h1><div class="card"><b>يوم الراحة</b><select data-c="rest">${WD.map((n,i)=>`<option value="${i}" ${i===S.rest?'selected':''}>${n}</option>`).join('')}</select><div class="row"><button data-a="notif">فعّل التنبيهات</button><button data-a="mail">ملخص النهارده بالإيميل</button></div></div>
+more(){return`<h1>الإعدادات</h1>${appearance()}<div class="card"><b>يوم الراحة</b><select data-c="rest">${WD.map((n,i)=>`<option value="${i}" ${i===S.rest?'selected':''}>${n}</option>`).join('')}</select><div class="row"><button data-a="notif">فعّل التنبيهات</button><button data-a="mail">ملخص النهارده بالإيميل</button></div></div>
   <div class="card"><b>المزامنة بين الأجهزة</b><div class="mute">رمز GitHub بصلاحية gist بس. ${esc(msg)}</div><input id="tk" type="password" dir="ltr" placeholder="ghp_..." value="${esc(cfg.token)}"><div class="row"><button class="go" data-a="connect">زامن</button><button data-a="logout">افصل الجهاز</button></div></div>
   <div class="card"><b>نسخة احتياطية</b><div class="row"><button data-a="export">نزّل نسخة</button></div><input type="file" accept=".json" data-c="import"></div>
   <div class="card"><button data-a="lock">اقفل البرنامج</button></div>`}};
@@ -157,8 +158,11 @@ function render(){
   $('#app').innerHTML=views[tab]();
   $('#nav').innerHTML=NAV.map(([k,n,e])=>`<button class="${k===tab?'on':''}" data-a="tab" data-i="${k}"><span>${e}</span>${n}</button>`).join('');
 }
-function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(KEY+'-theme',t)}catch(e){}$('#theme').textContent=t==='dark'?'☀️':'🌙'}
-let sv;try{sv=localStorage.getItem(KEY+'-theme')}catch(e){}setTheme(sv||'dark');
+const ACCS=[['برتقالي',null],['أزرق','#3b82f6'],['بنفسجي','#8b5cf6'],['سماوي','#0ea5e9'],['أخضر','#16a34a'],['وردي','#ec4899']];let curAcc=0;
+function setTheme(t){const r=document.documentElement;r.dataset.theme=t;try{localStorage.setItem(KEY+'-theme',t)}catch(e){}$('#theme').textContent=t==='dark'?'☀️':'🌙';document.querySelector('meta[name=theme-color]').content=getComputedStyle(r).getPropertyValue('--bg').trim()||'#151413'}
+function setAcc(i){curAcc=i;const r=document.documentElement.style,c=ACCS[i][1];if(c){r.setProperty('--acc',c);r.setProperty('--on','#fff')}else{r.removeProperty('--acc');r.removeProperty('--on')}try{localStorage.setItem(KEY+'-acc',i)}catch(e){}}
+const appearance=()=>`<div class="card"><b>المظهر</b><div class="seg">${[['dark','ليلي'],['light','نهاري'],['white','أبيض']].map(([k,n])=>`<button class="${document.documentElement.dataset.theme===k?'on':''}" data-a="mode" data-i="${k}">${n}</button>`).join('')}</div><div class="row">${ACCS.map(([n,c],i)=>`<button data-a="acc" data-i="${i}" title="${n}" style="width:44px;height:44px;border-radius:50%;padding:0;background:${c||'#e8683f'};border:${i===curAcc?'3px solid var(--ink)':'3px solid transparent'}"></button>`).join('')}</div><div class="mute">اللون: ${ACCS[curAcc][0]}</div></div>`;
+let sv;try{sv=localStorage.getItem(KEY+'-theme')}catch(e){}setTheme(sv||'dark');try{setAcc(+localStorage.getItem(KEY+'-acc')||0)}catch(e){}
 
 /* الدخول */
 async function hashPass(email,pass,salt){const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt+email),iterations:200000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -196,7 +200,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='sheet')return closeSheet();
   const b=e.target.closest('[data-a]');if(!b)return;const{a,i,d,k}=b.dataset,t=S.tracks.find(x=>x.id===i),v=s=>$(s).value.trim();
   const A={
-    login,close:closeSheet,theme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')},
+    login,close:closeSheet,mode(){setTheme(i);render()},acc(){setAcc(+i);render()},theme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')},
     tab(){tab=i;render();scrollTo(0,0)},chk(){toggle(i,d)},add(){openItem(null,d)},edit(){openItem(i)},isave(){saveItem(i)},
     idel(){if(confirm('تمسح المهمة؟')){S.items=S.items.filter(x=>x.id!==i);closeSheet();save()}},
     sel(){sel=d;render()},mo(){mOff+=+i;render()},mt(){mt=i;render()},pf(){pf=i;render()},tnew:openTrack,
