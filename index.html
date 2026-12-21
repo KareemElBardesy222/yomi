@@ -88,7 +88,8 @@ function norm(d){ // يحوّل بيانات النسخة القديمة تلق�
 let S=fresh();try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 let cfg={token:'',gist:'',synced:0};try{cfg={...cfg,...JSON.parse(localStorage.getItem(KEY+'-cfg'))}}catch(e){}
 let tab='today',sel=day(),mOff=0,mt='rings',pf='all',msg='',locked=true,user=null;
-try{user=JSON.parse(localStorage.getItem(KEY+'-user'));locked=!(user&&sessionStorage.getItem(KEY+'-in')===user.hash)}catch(e){}
+try{user=JSON.parse(localStorage.getItem(KEY+'-user'));locked=!(user&&(sessionStorage.getItem(KEY+'-in')===user.hash||localStorage.getItem(KEY+'-in')===user.hash))}catch(e){}
+let am=user?'login':'signup';
 function store(){try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-cfg',JSON.stringify(cfg))}catch(e){msg='تعذر الحفظ على الجهاز'}}
 let pushT;function save(){S.updated=Date.now();store();render();clearTimeout(pushT);pushT=setTimeout(sync,2000)}
 
@@ -137,7 +138,7 @@ plan(){const T=S.tracks,all=T.reduce((s,t)=>s+t.steps.length,0),dn=T.reduce((s,t
 more(){return`<h1>الإعدادات</h1>${appearance()}<div class="card"><b>يوم الراحة</b><select data-c="rest">${WD.map((n,i)=>`<option value="${i}" ${i===S.rest?'selected':''}>${n}</option>`).join('')}</select><div class="row"><button data-a="notif">فعّل التنبيهات</button><button data-a="mail">ملخص النهارده بالإيميل</button></div></div>
   <div class="card"><b>المزامنة بين الأجهزة</b><div class="mute">رمز GitHub بصلاحية gist بس. ${esc(msg)}</div><input id="tk" type="password" dir="ltr" placeholder="ghp_..." value="${esc(cfg.token)}"><div class="row"><button class="go" data-a="connect">زامن</button><button data-a="logout">افصل الجهاز</button></div></div>
   <div class="card"><b>نسخة احتياطية</b><div class="row"><button data-a="export">نزّل نسخة</button></div><input type="file" accept=".json" data-c="import"></div>
-  <div class="card"><button data-a="lock">اقفل البرنامج</button></div>`}};
+  <div class="card"><button data-a="lock">تسجيل الخروج</button></div>`}};
 
 /* شاشات الإضافة */
 const sheet=h=>{$('#sheet').innerHTML='<div>'+h+'</div>';$('#sheet').classList.add('on')},closeSheet=()=>$('#sheet').classList.remove('on');
@@ -166,11 +167,11 @@ let sv;try{sv=localStorage.getItem(KEY+'-theme')}catch(e){}setTheme(sv||'dark');
 
 /* الدخول */
 async function hashPass(email,pass,salt){const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt+email),iterations:200000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-const lockView=()=>`<h1>${user?'تسجيل الدخول':'اعمل حسابك'}</h1><div class="card"><input id="le" type="email" dir="ltr" autocomplete="username" placeholder="الإيميل"><input id="lp" type="password" dir="ltr" autocomplete="${user?'current-password':'new-password'}" placeholder="كلمة السر">${user?'':'<input id="lp2" type="password" dir="ltr" autocomplete="new-password" placeholder="أكد كلمة السر">'}<div class="row"><button class="go" data-a="login">${user?'دخول':'إنشاء الحساب'}</button>${user?'<button data-a="forgot">نسيت كلمة السر</button>':''}</div></div>`;
+const lockView=()=>`<h1>${am==='login'?'تسجيل الدخول':'إنشاء حساب'}</h1><div class="seg"><button class="${am==='login'?'on':''}" data-a="amode" data-i="login">تسجيل الدخول</button><button class="${am==='signup'?'on':''}" data-a="amode" data-i="signup">إنشاء حساب</button></div><div class="card"><input id="le" type="email" dir="ltr" autocomplete="username" placeholder="الإيميل"><input id="lp" type="password" dir="ltr" autocomplete="${am==='login'?'current-password':'new-password'}" placeholder="كلمة السر">${am==='signup'?'<input id="lp2" type="password" dir="ltr" autocomplete="new-password" placeholder="أكد كلمة السر">':''}<label class="mute" style="display:block;margin:8px 0"><input type="checkbox" id="lr" style="width:auto;margin:0 0 0 6px" checked>تذكرني على هذا الجهاز</label><div class="row"><button class="go" data-a="login">${am==='login'?'دخول':'إنشاء الحساب'}</button>${am==='login'&&user?'<button data-a="forgot">نسيت كلمة السر</button>':''}</div></div>`;
 async function login(){const email=$('#le').value.trim().toLowerCase(),pass=$('#lp').value;if(!email.includes('@')||pass.length<6)return alert('اكتب إيميل صحيح وكلمة سر 6 حروف على الأقل');
-  if(!user){if(pass!==$('#lp2').value)return alert('كلمتين السر مش زي بعض');const salt=id()+id();user={salt,hash:await hashPass(email,pass,salt)};localStorage.setItem(KEY+'-user',JSON.stringify(user))}
-  else if(await hashPass(email,pass,user.salt)!==user.hash)return alert('الإيميل أو كلمة السر غلط');
-  sessionStorage.setItem(KEY+'-in',user.hash);locked=false;render();sync()}
+  if(am==='signup'){if(pass!==$('#lp2').value)return alert('كلمتين السر مش زي بعض');const salt=id()+id();user={salt,hash:await hashPass(email,pass,salt)};localStorage.setItem(KEY+'-user',JSON.stringify(user))}
+  else{if(!user){am='signup';render();return alert('مفيش حساب على الجهاز ده، اعمل حساب الأول')}if(await hashPass(email,pass,user.salt)!==user.hash)return alert('الإيميل أو كلمة السر غلط')}
+  (($('#lr')&&$('#lr').checked)?localStorage:sessionStorage).setItem(KEY+'-in',user.hash);locked=false;render();sync()}
 
 /* المزامنة */
 async function gh(p,m='GET',b){const r=await fetch('https://api.github.com/'+p,{method:m,cache:'no-store',headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'},body:b&&JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()}
@@ -200,7 +201,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='sheet')return closeSheet();
   const b=e.target.closest('[data-a]');if(!b)return;const{a,i,d,k}=b.dataset,t=S.tracks.find(x=>x.id===i),v=s=>$(s).value.trim();
   const A={
-    login,close:closeSheet,mode(){setTheme(i);render()},acc(){setAcc(+i);render()},theme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')},
+    login,close:closeSheet,amode(){if(i==='signup'&&user){if(!confirm('إنشاء حساب جديد هيمسح بيانات الجهاز ده (وترجعها بالمزامنة). تكمل؟'))return;['','-cfg','-user','-in'].forEach(x=>localStorage.removeItem(KEY+x));sessionStorage.removeItem(KEY+'-in');S=fresh();cfg={token:'',gist:'',synced:0};user=null}am=i;render()},mode(){setTheme(i);render()},acc(){setAcc(+i);render()},theme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')},
     tab(){tab=i;render();scrollTo(0,0)},chk(){toggle(i,d)},add(){openItem(null,d)},edit(){openItem(i)},isave(){saveItem(i)},
     idel(){if(confirm('تمسح المهمة؟')){S.items=S.items.filter(x=>x.id!==i);closeSheet();save()}},
     sel(){sel=d;render()},mo(){mOff+=+i;render()},mt(){mt=i;render()},pf(){pf=i;render()},tnew:openTrack,
@@ -209,8 +210,8 @@ document.addEventListener('click',e=>{
     sadd(){const n=(prompt('اسم الخطوة الجديدة')||'').trim();if(n){t.steps.push({n,d:false});save()}},
     pri(){t.pri=!t.pri;save()},cyc(){t.st=t.st==='cur'?'hold':t.st==='hold'?'next':'cur';save()},
     tdel(){if(confirm('تمسح المسار؟')){S.tracks=S.tracks.filter(x=>x!==t);save()}},
-    forgot(){if(confirm('هيتمسح كل اللي على الجهاز ده، وترجعه بالمزامنة أو النسخة الاحتياطية. تكمل؟')){['','-cfg','-user'].forEach(x=>localStorage.removeItem(KEY+x));location.reload()}},
-    lock(){sessionStorage.removeItem(KEY+'-in');location.reload()},notif,mail,
+    forgot(){if(confirm('هيتمسح كل اللي على الجهاز ده، وترجعه بالمزامنة أو النسخة الاحتياطية. تكمل؟')){['','-cfg','-user','-in'].forEach(x=>localStorage.removeItem(KEY+x));location.reload()}},
+    lock(){sessionStorage.removeItem(KEY+'-in');localStorage.removeItem(KEY+'-in');location.reload()},notif,mail,
     connect(){cfg.token=v('#tk');store();msg='جاري المزامنة...';render();sync()},logout(){cfg={token:'',gist:'',synced:0};store();msg='اتفصل';render()},
     export(){download('yomi-backup.json',JSON.stringify(S),'application/json')}};
   A[a]&&A[a]()});
